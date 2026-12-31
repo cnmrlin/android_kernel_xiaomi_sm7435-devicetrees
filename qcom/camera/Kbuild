@@ -1,7 +1,19 @@
-DTC_INCLUDE += $(srctree)/../sm8750-modules/qcom/opensource/camera-kernel
+DTC_INCLUDE += $(srctree)/../sm7435-modules/qcom/opensource/camera-kernel
 
 ifeq ($(CONFIG_ARCH_SUN), y)
 include $(srctree)/$(src)/config/sun.mk
+endif
+
+
+ifeq ($(CONFIG_ARCH_PARROT), y)
+dtbo-y += parrot-camera.dtbo \
+          parrot-camera-sensor-qrd.dtbo
+endif
+
+ifeq ($(CONFIG_ARCH_RAVELIN), y)
+dtbo-y += raveline-camera.dtbo \
+          raveline-camera-sensor-qrd.dtbo \
+          flame-camera-sensor-qrd.dtbo
 endif
 
 always-y	:= $(dtbo-y) $(dtb-y)
