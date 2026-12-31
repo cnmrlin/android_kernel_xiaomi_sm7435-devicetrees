@@ -3,6 +3,7 @@
  * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  */
 
+#include <generated/autoconf.h>
 #include <dt-bindings/interrupt-controller/arm-gic.h>
 #include <dt-bindings/clock/qcom,rpmh.h>
 #include <dt-bindings/clock/qcom,sm4450-camcc.h>
@@ -36,8 +37,13 @@
 	};
 
 	chosen: chosen {
+#ifdef CONFIG_TARGET_PRODUCT_FLAME
+		stdout-path = "/soc/qcom,qup_uart@a88000:115200n8";
+		bootargs = "kernel.panic_on_rcu_stall=1 loop.max_part=7 pcie_ports=compat kasan=off rcupdate.rcu_expedited=1 rcu_nocbs=0-7 ftrace_dump_on_oops pstore.compress=none kpti=0 swiotlb=noforce cgroup.memory=nokmem,nosocket kswapd_per_node=2 slub_debug=- allow_file_spec_access cpufreq.default_governor=performance transparent_hugepage=never can.stats_timer=0 disable_dma32=on android12_only.will_be_removed_soon.memblock_nomap_remove=on pcie_ports=compat fw_devlink.strict=1";
+#else
 		stdout-path = "serial0:115200n8";
 		bootargs = "loglevel=6 log_buf_len=256K kernel.panic_on_rcu_stall=1 loop.max_part=7 pcie_ports=compat kasan=off rcupdate.rcu_expedited=1 rcu_nocbs=0-7 ftrace_dump_on_oops pstore.compress=none kpti=0 swiotlb=noforce cgroup.memory=nokmem,nosocket kswapd_per_node=2 slub_debug=- allow_file_spec_access cpufreq.default_governor=performance transparent_hugepage=never can.stats_timer=0 disable_dma32=on android12_only.will_be_removed_soon.memblock_nomap_remove=on pcie_ports=compat fw_devlink.strict=1 restrict_cma_redirect=false cgroup_disable=pressure";
+#endif
 	};
 
 	memory { device_type = "memory"; reg = <0 0 0 0>; };
@@ -46,6 +52,7 @@
 
 	reserved_memory: reserved-memory { };
 
+#ifndef CONFIG_TARGET_PRODUCT_FLAME
 	qcom,gunyah-panic-notifier {
 		compatible = "qcom,gh-panic-notifier";
 		qcom,primary-vm;
@@ -63,6 +70,7 @@
 			 memory-region = <&vm_comm_mem>;
 			 shared-buffer-size = <0x1000>;
 	 };
+#endif
 
 	mmio_sram: mmio-sram@17D09100 {
 		#address-cells = <2>;
@@ -377,11 +385,21 @@
 		linux,cma-default;
 	};
 
+#ifdef CONFIG_TARGET_PRODUCT_FLAME
+	ramoops_mem: ramoops@80D00000 {
+		compatible = "ramoops";
+		reg = <0x0 0x80d00000 0x0 0x200000>;
+		record-size = <0x40000>;
+		pmsg-size = <0x100000>;
+		console-size = <0x80000>;
+	};
+#else
 	ramoops_mem: ramoops_region {
 		alloc-ranges = <0x0 0x00000000 0xffffffff 0xffffffff>;
 		size = <0x0 0x200000>;
 		no-map;
 	};
+#endif
 
 	kinfo_mem: debug_kinfo_region {
 		alloc-ranges = <0x0 0x00000000 0xffffffff 0xffffffff>;
@@ -830,7 +848,12 @@
 
 	qcom,rmtfs_sharedmem@0 {
 		compatible = "qcom,sharedmem-uio";
+#ifdef CONFIG_TARGET_PRODUCT_FLAME
+		reg = <0x0 0x800000>;
+		memory-region = <&rmtfs_mem>;
+#else
 		reg = <0x0 0x280000>;
+#endif
 		reg-names = "rmtfs";
 		qcom,client-id = <0x00000001>;
 	};
@@ -2458,6 +2481,39 @@
 		status = "ok";
 	};
 
+#ifdef CONFIG_TARGET_PRODUCT_FLAME
+	qrtr-gunyah {
+		compatible = "qcom,qrtr-gunyah";
+		qcom,master;
+		gunyah-label = <3>;
+		peer-name = <2>;
+		shared-buffer = <&trust_ui_vm_qrtr>;
+	};
+
+	trust_ui_vm: qcom,trust_ui_vm@e55fc000 {
+		reg = <0xe55fc000 0x104000>;
+		vm_name = "trustedvm";
+		shared-buffers = <&trust_ui_vm_vblk0_ring &trust_ui_vm_swiotlb>;
+	};
+
+	trust_ui_vm_virt_be0: trust_ui_vm_virt_be0@11 {
+		qcom,vm = <&trust_ui_vm>;
+		qcom,label = <0x11>;
+	};
+
+	gh-secure-vm-loader@0 {
+		compatible = "qcom,gh-secure-vm-loader";
+		qcom,pas-id = <28>;
+		qcom,vmid = <45>;
+		qcom,firmware-name = "trustedvm";
+		memory-region = <&trust_ui_vm_mem>;
+		virtio-backends = <&trust_ui_vm_virt_be0>;
+	};
+
+	thermal_message: thermal-message {
+		board-sensor = "VIRTUAL-SENSOR";
+	};
+#else
 	trust_ui_vm_qrtr: qcom,qrtr-gunyah-tuivm {
 		compatible = "qcom,qrtr-gunyah";
 		qcom,master;
@@ -2495,12 +2551,15 @@
 		memory-region = <&trust_ui_vm_mem &vm_comm_mem>;
 		virtio-backends = <&trust_ui_vm_virt_be0>;
 	};
+#endif
 
 	gh-secure-vm-loader@1 {
 		compatible = "qcom,gh-secure-vm-loader";
 		qcom,pas-id = <35>;
 		qcom,vmid = <50>;
+#ifndef CONFIG_TARGET_PRODUCT_FLAME
 		qcom,keep-running;
+#endif
 		qcom,firmware-name = "cpusys_vm";
 		memory-region = <&cpusys_vm_mem>;
 		ext-region = <&chipinfo_mem>;
@@ -2613,5 +2672,6 @@
 	};
 };
 
+#include "ravelin-gpu.dtsi"
 #include "ravelin-thermal.dtsi"
 #include "ravelin-msm-rdbg.dtsi"

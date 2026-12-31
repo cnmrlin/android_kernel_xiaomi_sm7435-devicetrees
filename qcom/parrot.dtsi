@@ -2798,6 +2798,7 @@
 	};
 };
 
+#include "parrot-gpu.dtsi"
 #include "parrot-thermal.dtsi"
 #include "msm-rdbg.dtsi"
 

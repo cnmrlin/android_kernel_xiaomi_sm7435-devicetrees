@@ -13,7 +13,8 @@
 		interrupt-controller;
 		#interrupt-cells = <2>;
 		wakeup-parent = <&pdc>;
-		qcom,gpios-reserved = <0 1 2 3>;
+		/* GPIOs 18-21 are TZ-protected on Ravelin; touching them triggers XPU reset */
+		qcom,gpios-reserved = <0 1 2 3 18 19 20 21>;
 
 		qupv3_se7_2uart_pins: qupv3_se7_2uart_pins {
 			qupv3_se7_2uart_tx_active: qupv3_se7_2uart_tx_active {

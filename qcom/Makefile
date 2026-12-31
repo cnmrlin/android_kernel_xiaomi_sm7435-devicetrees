@@ -209,73 +209,37 @@ pineapple-dtb-$(CONFIG_ARCH_PINEAPPLE) += \
 pineapple-overlays-dtb-$(CONFIG_ARCH_PINEAPPLE) += $(PINEAPPLE_BOARDS) $(NOAPQ_PINEAPPLE_BOARDS) $(PINEAPPLE_BASE_DTB) $(PINEAPPLE_APQ_BASE_DTB)
 dtb-y += $(pineapple-dtb-y)
 
-PARROT_BASE_DTB += parrot.dtb parrotp.dtb parrot-sg.dtb parrotp-sg.dtb parrot-lite.dtb
+PARROT_BASE_DTB += parrot.dtb parrotp.dtb parrot-sg.dtb parrotp-sg.dtb
 PARROT_4GB_BASE_DTB += parrot-4gb.dtb
 
-PARROT_BOARDS += \
-		 parrot-rumi-overlay.dtbo \
-		 parrot-atp-overlay.dtbo \
-		 parrot-idp-overlay.dtbo \
-		 parrot-idp-wcn3990-overlay.dtbo \
-		 parrot-idp-wcn3990-amoled-rcm-overlay.dtbo \
-		 parrot-idp-wcn6750-amoled-rcm-overlay.dtbo \
-		 parrot-idp-wcn6750-amoled-overlay.dtbo \
-		 parrot-idp-nopmi-overlay.dtbo \
-		 parrot-idp-pm8350b-overlay.dtbo \
-		 parrot-qrd-overlay.dtbo \
-		 parrot-qrd-wcn6750-overlay.dtbo \
-		 parrot-qrd-nopmi-overlay.dtbo   \
-		 parrot-qrd-pm8350b-overlay.dtbo \
-		 parrot-idp-wcn6755-overlay.dtbo \
-		 parrot-idp-wcn6755-amoled-rcm-overlay.dtbo \
-		 parrot-qrd-wcn6755-overlay.dtbo \
-		 parrot-idp-wcn6755-pm8350b-overlay.dtbo \
-		 parrot-idp-wcn6755-nopmi-overlay.dtbo
+ifeq ($(CONFIG_TARGET_PRODUCT_KUNZITE), y)
+PARROT_BOARDS += kunzite-sm6475-overlay.dtbo
+parrot-overlays-dtb-$(CONFIG_ARCH_PARROT) += $(PARROT_BOARDS) $(PARROT_BASE_DTB) $(PARROT_4GB_BASE_DTB)
+else ifeq ($(CONFIG_TARGET_PRODUCT_FLAME)$(CONFIG_TARGET_PRODUCT_MIST),)
+PARROT_BOARDS += kunzite-sm6475-overlay.dtbo
+parrot-overlays-dtb-$(CONFIG_ARCH_PARROT) += $(PARROT_BOARDS) $(PARROT_BASE_DTB) $(PARROT_4GB_BASE_DTB)
+endif
+dtb-y += $(parrot-overlays-dtb-y)
 
-PARROT_4GB_BOARDS += \
-		 parrot-idp-4gb-overlay.dtbo \
-		 parrot-idp-wcn3990-4gb-overlay.dtbo \
-		 parrot-idp-wcn3990-amoled-rcm-4gb-overlay.dtbo \
-		 parrot-idp-wcn6750-amoled-rcm-4gb-overlay.dtbo \
-		 parrot-idp-wcn6750-amoled-4gb-overlay.dtbo \
-		 parrot-qrd-4gb-overlay.dtbo \
-		 parrot-qrd-wcn6750-4gb-overlay.dtbo \
+RAVELIN_BASE_DTB += ravelin.dtb ravelinp.dtb ravelin-sg.dtb ravelinp-sg.dtb
+RAVELIN_4GB_BASE_DTB += ravelin-4gb.dtb ravelinp-4gb.dtb
 
-
-parrot-dtb-$(CONFIG_ARCH_PARROT) += \
-	$(call add-overlays, $(PARROT_BOARDS),$(PARROT_BASE_DTB)) \
-	$(call add-overlays, $(PARROT_4GB_BOARDS),$(PARROT_4GB_BASE_DTB))
-parrot-overlays-dtb-$(CONFIG_ARCH_PARROT) += $(PARROT_BOARDS) $(PARROT_BASE_DTB) $(PARROT_4GB_BOARDS) $(PARROT_4GB_BASE_DTB)
-dtb-y += $(parrot-dtb-y)
-
-RAVELIN_BASE_DTB += ravelin.dtb ravelinp.dtb ravelin-sg.dtb ravelinp-sg.dtb montague.dtb montaguep.dtb montague-qmb.dtb montague-cqm-fp1.dtb montague-cqm-fp2.dtb montague-cqm-fp3.dtb montague-cqs-fp1.dtb montague-cqs-fp2.dtb montague-cqs-fp3.dtb
-RAVELIN_4GB_BASE_DTB += ravelin-4gb.dtb ravelinp-4gb.dtb ravelin-sg.dtb ravelinp-sg.dtb montague-4gb.dtb montaguep-4gb.dtb
-
+ifeq ($(CONFIG_TARGET_PRODUCT_FLAME), y)
+RAVELIN_BOARDS += flame-ravelin-qrd-overlay.dtbo
+ravelin-overlays-dtb-$(CONFIG_ARCH_RAVELIN) += $(RAVELIN_BOARDS) $(RAVELIN_BASE_DTB) $(RAVELIN_4GB_BASE_DTB)
+else ifeq ($(CONFIG_TARGET_PRODUCT_MIST), y)
+RAVELIN_BOARDS += mist-qrd-overlay.dtbo
+RAVELIN_4GB_BOARDS += mist-qrd-4gb-overlay.dtbo
+ravelin-overlays-dtb-$(CONFIG_ARCH_RAVELIN) += $(RAVELIN_BOARDS) $(RAVELIN_BASE_DTB) $(RAVELIN_4GB_BOARDS) $(RAVELIN_4GB_BASE_DTB)
+else ifeq ($(CONFIG_TARGET_PRODUCT_KUNZITE),)
 RAVELIN_BOARDS += \
-		 ravelin-rumi-overlay.dtbo \
-		 ravelin-atp-overlay.dtbo \
-		 ravelin-idp-overlay.dtbo \
-		 ravelin-idp-wcn3950-amoled-rcm-overlay.dtbo \
-		 ravelin-qrd-overlay.dtbo \
-		 montague-rumi-overlay.dtbo \
-		 montague-hsp-overlay.dtbo \
-		 montague-rcm-overlay.dtbo \
-		 montague-wsa-overlay.dtbo \
-		 montague-wsd-overlay.dtbo \
-		 montague-idp-qps615-overlay.dtbo \
-		 montague-adrastea-overlay.dtbo \
-		 montague-apache-overlay.dtbo
-
+		 flame-ravelin-qrd-overlay.dtbo \
+		 mist-qrd-overlay.dtbo
 RAVELIN_4GB_BOARDS += \
-		 ravelin-idp-wcn3988-4gb-overlay.dtbo \
-		 ravelin-qrd-4gb-overlay.dtbo \
-		 montague-moselle-overlay.dtbo
-
-parrot-dtb-$(CONFIG_ARCH_RAVELIN) += \
-	$(call add-overlays, $(RAVELIN_BOARDS),$(RAVELIN_BASE_DTB)) \
-	$(call add-overlays, $(RAVELIN_4GB_BOARDS),$(RAVELIN_4GB_BASE_DTB))
-parrot-overlays-dtb-$(CONFIG_ARCH_RAVELIN) += $(RAVELIN_BOARDS) $(RAVELIN_BASE_DTB) $(RAVELIN_4GB_BOARDS) $(RAVELIN_4GB_BASE_DTB)
-dtb-y += $(parrot-dtb-y)
+		 mist-qrd-4gb-overlay.dtbo
+ravelin-overlays-dtb-$(CONFIG_ARCH_RAVELIN) += $(RAVELIN_BOARDS) $(RAVELIN_BASE_DTB) $(RAVELIN_4GB_BOARDS) $(RAVELIN_4GB_BASE_DTB)
+endif
+dtb-y += $(ravelin-overlays-dtb-y)
 
 endif
 
