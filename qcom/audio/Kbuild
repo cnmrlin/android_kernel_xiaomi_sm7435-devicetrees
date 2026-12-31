@@ -1,4 +1,4 @@
-DTC_INCLUDE += $(srctree)/../sm8750-modules/qcom/opensource/audio-kernel/include
+DTC_INCLUDE += $(srctree)/../sm7435-modules/qcom/opensource/audio-kernel/include
 
 ifeq ($(CONFIG_ARCH_PINEAPPLE), y)
 dtbo-y += pineapple-audio.dtbo \
@@ -61,6 +61,19 @@ dtbo-y += kera-audio.dtbo \
 
 endif
 
- always-y    := $(dtb-y) $(dtbo-y)
+ 
+ifeq ($(CONFIG_ARCH_PARROT), y)
+dtbo-y += parrot-audio.dtbo \
+          parrot-audio-qrd.dtbo \
+          parrot-audio-idp.dtbo
+endif
+
+ifeq ($(CONFIG_ARCH_RAVELIN), y)
+dtbo-y += ravelin-audio.dtbo \
+          ravelin-audio-qrd.dtbo \
+          flame-audio-qrd.dtbo
+endif
+
+always-y    := $(dtb-y) $(dtbo-y)
  subdir-y    := $(dts-dirs)
  clean-files    := *.dtb *.dtbo
